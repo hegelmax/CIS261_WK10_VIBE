@@ -1,7 +1,7 @@
 # Maxim Hegel
 # CIS261
 # WK10 VIBE Coding
-# AI-assisted development: added record display, search, and class statistics.
+# AI-assisted development: added student search, class statistics, and persistence.
 
 student_records = []
 
@@ -134,6 +134,61 @@ def display_class_statistics():
     print(f"Lowest average: {lowest_average:.2f}")
 
 
+def save_students_to_file(filename):
+    """Write all student records to a pipe-delimited text file."""
+    try:
+        with open(filename, "w") as file:
+            for student in student_records:
+                file.write(
+                    f"{student['name']}|{student['id']}|"
+                    f"{student['test1']:.2f}|{student['test2']:.2f}|"
+                    f"{student['test3']:.2f}|{student['average']:.2f}|"
+                    f"{student['grade']}\n"
+                )
+    except OSError as error:
+        print(f"Could not save student records: {error}")
+        return False
+
+    print(f"Saved {len(student_records)} student record(s) to {filename}.")
+    return True
+
+
+def load_students_from_file(filename):
+    """Load saved student records, replacing any records currently in memory."""
+    student_records.clear()
+
+    try:
+        with open(filename, "r") as file:
+            for line_number, line in enumerate(file, start=1):
+                fields = line.strip().split("|")
+                if len(fields) != 7:
+                    print(f"Skipping invalid record on line {line_number}.")
+                    continue
+
+                try:
+                    student = {
+                        "name": fields[0],
+                        "id": fields[1],
+                        "test1": float(fields[2]),
+                        "test2": float(fields[3]),
+                        "test3": float(fields[4]),
+                        "average": float(fields[5]),
+                        "grade": fields[6],
+                    }
+                except ValueError:
+                    print(f"Skipping invalid record on line {line_number}.")
+                    continue
+
+                student_records.append(student)
+    except FileNotFoundError:
+        print("No saved student file found. Starting with an empty list.")
+    except OSError as error:
+        print(f"Could not load student records: {error}")
+
+    print(f"Loaded {len(student_records)} student record(s).")
+    return student_records
+
+
 def calculate_one_grade():
     """Get three scores and display their average and letter grade."""
     test1 = get_test_score(1)
@@ -155,12 +210,16 @@ def display_menu():
     print("3. Display all students")
     print("4. Search for a student")
     print("5. View class statistics")
-    print("6. Save and exit (coming later)")
+    print("6. Save and exit")
+    print("Enter ESC at the main menu to save and exit.")
     print("0. Exit")
 
 
 def main():
     """Run the menu until the user chooses to exit."""
+    filename = "student_grades.txt"
+    load_students_from_file(filename)
+
     while True:
         display_menu()
         choice = input("Choose an option: ").strip()
@@ -175,11 +234,10 @@ def main():
             search_student()
         elif choice == "5":
             display_class_statistics()
-        elif choice == "0":
-            print("Goodbye!")
-            break
-        elif choice == "6":
-            print("This option will be added in a later development stage.")
+        elif choice == "0" or choice == "6" or choice.lower() == "esc":
+            if save_students_to_file(filename):
+                print("Goodbye!")
+                break
         else:
             print("Please choose a valid menu option.")
 
