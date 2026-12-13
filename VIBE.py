@@ -1,7 +1,7 @@
 # Maxim Hegel
 # CIS261
 # WK10 VIBE Coding
-# AI-assisted development: added student record entry and display.
+# AI-assisted development: added record display, search, and class statistics.
 
 student_records = []
 
@@ -86,6 +86,54 @@ def display_all_students():
         )
 
 
+def search_student():
+    """Find and display records whose names contain the search text."""
+    if not student_records:
+        print("There are no student records to search.")
+        return
+
+    search_name = input("Enter a student name to search for: ").strip().lower()
+    matching_students = [
+        student for student in student_records
+        if search_name in student["name"].lower()
+    ]
+
+    if not matching_students:
+        print("No matching students found.")
+        return
+
+    print(
+        f"\n{'Name':<20} {'ID':<12} {'Test 1':>8} {'Test 2':>8} "
+        f"{'Test 3':>8} {'Average':>8} {'Grade':>6}"
+    )
+    print("-" * 78)
+
+    for student in matching_students:
+        print(
+            f"{student['name']:<20} {student['id']:<12} "
+            f"{student['test1']:>8.2f} {student['test2']:>8.2f} "
+            f"{student['test3']:>8.2f} {student['average']:>8.2f} "
+            f"{student['grade']:>6}"
+        )
+
+
+def display_class_statistics():
+    """Display the count, average, highest, and lowest student averages."""
+    if not student_records:
+        print("There are no student records to calculate statistics.")
+        return
+
+    averages = [student["average"] for student in student_records]
+    class_average = sum(averages) / len(averages)
+    highest_average = max(averages)
+    lowest_average = min(averages)
+
+    print(f"Total students: {len(student_records)}")
+    print(f"Class average: {class_average:.2f}")
+    print(f"Highest average: {highest_average:.2f}")
+    print(f"Lowest average: {lowest_average:.2f}")
+
+
 def calculate_one_grade():
     """Get three scores and display their average and letter grade."""
     test1 = get_test_score(1)
@@ -105,8 +153,8 @@ def display_menu():
     print("1. Calculate average and letter grade")
     print("2. Add student record")
     print("3. Display all students")
-    print("4. Search for a student (coming later)")
-    print("5. View class statistics (coming later)")
+    print("4. Search for a student")
+    print("5. View class statistics")
     print("6. Save and exit (coming later)")
     print("0. Exit")
 
@@ -123,10 +171,14 @@ def main():
             add_student()
         elif choice == "3":
             display_all_students()
+        elif choice == "4":
+            search_student()
+        elif choice == "5":
+            display_class_statistics()
         elif choice == "0":
             print("Goodbye!")
             break
-        elif choice in ("4", "5", "6"):
+        elif choice == "6":
             print("This option will be added in a later development stage.")
         else:
             print("Please choose a valid menu option.")
